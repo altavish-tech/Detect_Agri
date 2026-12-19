@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Video Test - AgriDetect</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #22c55e;
+        }
+        video {
+            width: 100%;
+            max-width: 800px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .url {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+        .status {
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .success { background: #d1fae5; color: #065f46; }
+        .error { background: #fee2e2; color: #991b1b; }
+        .info { background: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body>
+    <h1>🎬 Video Test Page</h1>
+
+    <div class="test-box">
+        <h2>Test 1: Direct Video URL</h2>
+        <div class="url">
+            http://localhost:5000/vr-videos/tomato-timelapse.mp4
+        </div>
+        <div id="status1" class="status info">Testing...</div>
+        <video id="video1" controls></video>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 2: Alternative URL (Database Folder)</h2>
+        <div class="url">
+            http://localhost:5000/database-videos/tomato-timelapse.mp4
+        </div>
+        <div id="status2" class="status info">Testing...</div>
+        <video id="video2" controls></video>
+    </div>
+
+    <div class="test-box">
+        <h2>Instructions:</h2>
+        <ol>
+            <li><strong>Make sure backend is running:</strong>
+                <pre style="background: #f9fafb; padding: 10px; border-radius: 6px;">cd D:\AgriDetect\backend
+npm start</pre>
+            </li>
+            <li><strong>Then open this page in browser</strong></li>
+            <li><strong>If videos play = Backend is working! ✅</strong></li>
+            <li><strong>If videos don't play = Backend needs restart</strong></li>
+        </ol>
+    </div>
+
+    <script>
+        const video1 = document.getElementById('video1');
+        const video2 = document.getElementById('video2');
+        const status1 = document.getElementById('status1');
+        const status2 = document.getElementById('status2');
+
+        // Test video 1
+        video1.src = 'http://localhost:5000/vr-videos/tomato-timelapse.mp4';
+        video1.addEventListener('loadeddata', () => {
+            status1.textContent = '✅ Video loaded successfully!';
+            status1.className = 'status success';
+        });
+        video1.addEventListener('error', (e) => {
+            status1.textContent = '❌ Video failed to load. Is backend running?';
+            status1.className = 'status error';
+            console.error('Video 1 error:', e);
+        });
+
+        // Test video 2
+        video2.src = 'http://localhost:5000/database-videos/tomato-timelapse.mp4';
+        video2.addEventListener('loadeddata', () => {
+            status2.textContent = '✅ Video loaded successfully!';
+            status2.className = 'status success';
+        });
+        video2.addEventListener('error', (e) => {
+            status2.textContent = '❌ Video failed to load. Is backend running?';
+            status2.className = 'status error';
+            console.error('Video 2 error:', e);
+        });
+    </script>
+</body>
+</html>

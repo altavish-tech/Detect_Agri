@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriDetect Login Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2d6a4f;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .login-btn {
+            background: #2d6a4f;
+            color: white;
+        }
+        .login-btn:hover {
+            background: #1b4332;
+        }
+        .demo-btn {
+            background: #0077b6;
+            color: white;
+        }
+        .demo-btn:hover {
+            background: #023e8a;
+        }
+        .register-btn {
+            background: #f48c06;
+            color: white;
+        }
+        .register-btn:hover {
+            background: #dc2f02;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .demo-accounts {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+        .demo-accounts h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .demo-account {
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 3px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌾 AgriDetect</h1>
+        <p class="subtitle">Login Test Page</p>
+
+        <div class="info">
+            <strong>🧪 Direct Backend Test</strong><br>
+            This page connects directly to the backend at <code>http://localhost:5000</code>
+        </div>
+
+        <form id="loginForm">
+            <input type="email" id="email" placeholder="Email Address" value="ramesh.patel@farmer.com" required>
+            <input type="password" id="password" placeholder="Password" value="Demo@123" required>
+            <button type="submit" class="login-btn">Sign In</button>
+        </form>
+
+        <button onclick="useDemoAccount()" class="demo-btn">Use Demo Farmer Account</button>
+        <button onclick="testRegistration()" class="register-btn">Test New Registration</button>
+
+        <div class="loading" id="loading">⏳ Processing...</div>
+        <div class="result" id="result"></div>
+
+        <div class="demo-accounts">
+            <h3>📋 Demo Accounts:</h3>
+            <div class="demo-account">
+                <strong>Farmer:</strong> ramesh.patel@farmer.com / Demo@123
+            </div>
+            <div class="demo-account">
+                <strong>Student:</strong> priya.sharma@student.com / Demo@123
+            </div>
+            <div class="demo-account">
+                <strong>Expert:</strong> dr.ramesh@expert.com / Demo@123
+            </div>
+            <div class="demo-account">
+                <strong>Admin:</strong> admin@dao.bihar.gov.in / Demo@123
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await testLogin();
+        });
+
+        function useDemoAccount() {
+            document.getElementById('email').value = 'ramesh.patel@farmer.com';
+            document.getElementById('password').value = 'Demo@123';
+        }
+
+        async function testLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            const loading = document.getElementById('loading');
+
+            loading.style.display = 'block';
+            resultDiv.style.display = 'none';
+
+            try {
+                console.log('🚀 Attempting login...');
+                console.log('Email:', email);
+                console.log('API URL:', `${API_URL}/api/auth/login`);
+
+                const response = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                console.log('📡 Response status:', response.status);
+
+                const data = await response.json();
+                console.log('📦 Response data:', data);
+
+                loading.style.display = 'none';
+                resultDiv.style.display = 'block';
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>✅ Login Successful!</strong><br><br>
+                        <strong>Name:</strong> ${data.user.name}<br>
+                        <strong>Email:</strong> ${data.user.email}<br>
+                        <strong>Role:</strong> ${data.user.role}<br>
+                        <strong>Farm ID:</strong> ${data.user.profile.farm_id || 'N/A'}<br>
+                        <strong>District:</strong> ${data.user.profile.district || 'N/A'}<br>
+                        <strong>Token:</strong> ${data.token.substring(0, 50)}...<br><br>
+                        <em>✨ Backend is working perfectly!</em>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <strong>❌ Login Failed</strong><br>
+                        Error: ${data.error || 'Invalid credentials'}
+                    `;
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <strong>❌ Connection Error</strong><br>
+                    ${error.message}<br><br>
+                    <strong>Troubleshooting:</strong><br>
+                    1. Is backend running? Check: <code>netstat -ano | findstr ":5000"</code><br>
+                    2. Try opening: <a href="http://localhost:5000/api/health" target="_blank">http://localhost:5000/api/health</a><br>
+                    3. Check browser console (F12) for errors<br>
+                    4. Try different browser or incognito mode
+                `;
+                console.error('💥 Error:', error);
+            }
+        }
+
+        async function testRegistration() {
+            const resultDiv = document.getElementById('result');
+            const loading = document.getElementById('loading');
+
+            loading.style.display = 'block';
+            resultDiv.style.display = 'none';
+
+            try {
+                const testData = {
+                    name: 'Test User ' + Date.now(),
+                    email: `testuser${Date.now()}@example.com`,
+                    password: 'Test@1234',
+                    phone: '9876543210',
+                    state: 'Bihar',
+                    district: 'Patna',
+                    village: 'Test Village'
+                };
+
+                console.log('🚀 Testing registration...');
+                console.log('Data:', testData);
+
+                const response = await fetch(`${API_URL}/api/auth/register/farmer`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                const data = await response.json();
+                console.log('📦 Response:', data);
+
+                loading.style.display = 'none';
+                resultDiv.style.display = 'block';
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>✅ Registration Successful!</strong><br><br>
+                        <strong>Name:</strong> ${data.user.name}<br>
+                        <strong>Email:</strong> ${data.user.email}<br>
+                        <strong>Farm ID:</strong> ${data.user.profile.farm_id}<br>
+                        <strong>User ID:</strong> ${data.user.id}<br><br>
+                        <em>✨ Account created! You can now login.</em>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <strong>❌ Registration Failed</strong><br>
+                        Error: ${data.error || 'Unknown error'}
+                    `;
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <strong>❌ Connection Error</strong><br>
+                    ${error.message}
+                `;
+                console.error('💥 Error:', error);
+            }
+        }
+
+        // Test backend on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_URL}/api/health`);
+                const data = await response.json();
+                console.log('✅ Backend Status:', data);
+            } catch (error) {
+                console.error('❌ Cannot reach backend:', error);
+                alert('⚠️ Warning: Cannot connect to backend at http://localhost:5000\n\nPlease make sure backend server is running.');
+            }
+        });
+    </script>
+</body>
+</html>

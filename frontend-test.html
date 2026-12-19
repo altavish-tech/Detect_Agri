@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disease Images Test - AgriDetect</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      color: white;
+      margin-bottom: 10px;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 30px;
+      font-size: 1.1em;
+    }
+    .info-box {
+      background: rgba(255,255,255,0.95);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+    .info-box h2 {
+      color: #667eea;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 20px;
+      background: #f0f0f0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .legend-fungal { background: #7B3F00; color: white; }
+    .legend-bacterial { background: #1565C0; color: white; }
+    .legend-viral { background: #C62828; color: white; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    }
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+      border-bottom: 3px solid #f0f0f0;
+    }
+    .card-body {
+      padding: 15px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #333;
+    }
+    .card-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-fungal { background: #7B3F00; color: white; }
+    .badge-bacterial { background: #1565C0; color: white; }
+    .badge-viral { background: #C62828; color: white; }
+    .badge-critical { background: #B71C1C; color: white; }
+    .badge-high { background: #E65100; color: white; }
+    .badge-moderate { background: #F57F17; color: white; }
+    .badge-crop { background: #4CAF50; color: white; }
+    .loading {
+      text-align: center;
+      padding: 50px;
+      color: white;
+      font-size: 20px;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 2px solid #e0e0e0;
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-number {
+      font-size: 32px;
+      font-weight: bold;
+      color: #667eea;
+    }
+    .stat-label {
+      font-size: 14px;
+      color: #666;
+      margin-top: 5px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .card {
+      animation: fadeIn 0.5s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌾 AgriDetect Disease Library</h1>
+    <p class="subtitle">Testing Dynamic Placeholder Images - All 24 Crop Diseases</p>
+
+    <div class="info-box">
+      <h2>🎨 Color Legend</h2>
+      <div class="legend">
+        <div class="legend-item legend-fungal">🍄 Fungal Diseases</div>
+        <div class="legend-item legend-bacterial">🦠 Bacterial Diseases</div>
+        <div class="legend-item legend-viral">🧬 Viral Diseases</div>
+      </div>
+      <div class="stats">
+        <div class="stat-item">
+          <div class="stat-number" id="total-count">24</div>
+          <div class="stat-label">Total Diseases</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="fungal-count">0</div>
+          <div class="stat-label">Fungal</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="bacterial-count">0</div>
+          <div class="stat-label">Bacterial</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="viral-count">0</div>
+          <div class="stat-label">Viral</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="container">
+      <div class="loading">⏳ Loading all disease images...</div>
+    </div>
+  </div>
+
+  <script>
+    const diseases = [
+      // Tomato (4)
+      { id: 14, name: 'Early Blight', crop: 'Tomato', category: 'Fungal', severity: 'High' },
+      { id: 15, name: 'Late Blight', crop: 'Tomato', category: 'Fungal', severity: 'Critical' },
+      { id: 16, name: 'Bacterial Wilt', crop: 'Tomato', category: 'Bacterial', severity: 'Critical' },
+      { id: 17, name: 'Leaf Curl Virus', crop: 'Tomato', category: 'Viral', severity: 'Critical' },
+
+      // Wheat (4)
+      { id: 18, name: 'Yellow Rust', crop: 'Wheat', category: 'Fungal', severity: 'Critical' },
+      { id: 19, name: 'Brown Rust', crop: 'Wheat', category: 'Fungal', severity: 'High' },
+      { id: 20, name: 'Powdery Mildew', crop: 'Wheat', category: 'Fungal', severity: 'Moderate' },
+      { id: 21, name: 'Loose Smut', crop: 'Wheat', category: 'Fungal', severity: 'High' },
+
+      // Rice (4)
+      { id: 22, name: 'Blast Disease', crop: 'Rice', category: 'Fungal', severity: 'Critical' },
+      { id: 23, name: 'Bacterial Leaf Blight', crop: 'Rice', category: 'Bacterial', severity: 'High' },
+      { id: 24, name: 'Sheath Blight', crop: 'Rice', category: 'Fungal', severity: 'High' },
+      { id: 25, name: 'Brown Spot', crop: 'Rice', category: 'Fungal', severity: 'Moderate' },
+
+      // Potato (4)
+      { id: 26, name: 'Early Blight', crop: 'Potato', category: 'Fungal', severity: 'High' },
+      { id: 27, name: 'Late Blight', crop: 'Potato', category: 'Fungal', severity: 'Critical' },
+      { id: 28, name: 'Black Scurf', crop: 'Potato', category: 'Fungal', severity: 'Moderate' },
+      { id: 29, name: 'Bacterial Wilt', crop: 'Potato', category: 'Bacterial', severity: 'Critical' },
+
+      // Maize (3)
+      { id: 30, name: 'Turcicum Leaf Blight', crop: 'Maize', category: 'Fungal', severity: 'High' },
+      { id: 31, name: 'Common Rust', crop: 'Maize', category: 'Fungal', severity: 'Moderate' },
+      { id: 32, name: 'Downy Mildew', crop: 'Maize', category: 'Fungal', severity: 'High' },
+
+      // Chilli (3)
+      { id: 33, name: 'Anthracnose', crop: 'Chilli', category: 'Fungal', severity: 'Critical' },
+      { id: 34, name: 'Powdery Mildew', crop: 'Chilli', category: 'Fungal', severity: 'Moderate' },
+      { id: 35, name: 'Leaf Curl', crop: 'Chilli', category: 'Viral', severity: 'High' },
+
+      // Cabbage (2)
+      { id: 36, name: 'Black Rot', crop: 'Cabbage', category: 'Bacterial', severity: 'Critical' },
+      { id: 37, name: 'Clubroot', crop: 'Cabbage', category: 'Fungal', severity: 'High' }
+    ];
+
+    function getImageUrl(disease) {
+      const params = new URLSearchParams({
+        name: disease.name,
+        crop: disease.crop,
+        category: disease.category,
+        severity: disease.severity
+      });
+      return `http://localhost:5000/api/placeholder/disease/${disease.id}?${params.toString()}`;
+    }
+
+    function getCategoryBadge(category) {
+      return `<span class="badge badge-${category.toLowerCase()}">${category}</span>`;
+    }
+
+    function getSeverityBadge(severity) {
+      return `<span class="badge badge-${severity.toLowerCase()}">${severity}</span>`;
+    }
+
+    function getCropBadge(crop) {
+      return `<span class="badge badge-crop">${crop}</span>`;
+    }
+
+    function updateStats() {
+      const stats = diseases.reduce((acc, d) => {
+        acc[d.category.toLowerCase()] = (acc[d.category.toLowerCase()] || 0) + 1;
+        return acc;
+      }, {});
+
+      document.getElementById('fungal-count').textContent = stats.fungal || 0;
+      document.getElementById('bacterial-count').textContent = stats.bacterial || 0;
+      document.getElementById('viral-count').textContent = stats.viral || 0;
+    }
+
+    function renderDiseases() {
+      const container = document.getElementById('container');
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      diseases.forEach((disease, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.animationDelay = `${index * 0.05}s`;
+
+        card.innerHTML = `
+          <img src="${getImageUrl(disease)}" alt="${disease.name}" loading="lazy">
+          <div class="card-body">
+            <div class="card-title">${disease.name}</div>
+            <div class="card-meta">
+              ${getCategoryBadge(disease.category)}
+              ${getSeverityBadge(disease.severity)}
+              ${getCropBadge(disease.crop)}
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      container.innerHTML = '';
+      container.appendChild(grid);
+      updateStats();
+    }
+
+    // Render on load
+    setTimeout(renderDiseases, 500);
+  </script>
+</body>
+</html>

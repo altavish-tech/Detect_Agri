@@ -1,0 +1,29 @@
+services:
+  # Backend API Service
+  - type: web
+    name: agridetect-backend
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        value: https://agri-detect-git-agridetect-update-nex-gen-x-vercel.app
+      - key: DB_PATH
+        value: ./database/agridetect.db
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: MAX_FILE_SIZE
+        value: 524288000
+    disk:
+      name: agridetect-data
+      mountPath: /opt/render/project/src/backend
+      sizeGB: 1

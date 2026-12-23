@@ -9,20 +9,28 @@ export const RoleSwitcher: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   // Get actual logged-in user role from localStorage
-  const getUserRole = () => {
+  const getUserRole = (): UserRole => {
     try {
       const userStr = localStorage.getItem('user');
       if (userStr) {
         const user = JSON.parse(userStr);
-        return user.role || currentRole;
+        console.log('[RoleSwitcher] User data from localStorage:', user);
+        console.log('[RoleSwitcher] User role:', user.role);
+        // Return actual user role from stored data
+        return user.role as UserRole;
       }
     } catch (error) {
-      console.error('Error parsing user data:', error);
+      console.error('[RoleSwitcher] Error parsing user data:', error);
     }
+    // Fallback to currentRole from context
+    console.log('[RoleSwitcher] No user in localStorage, using currentRole:', currentRole);
     return currentRole;
   };
 
   const actualUserRole = getUserRole();
+  
+  // Debug: Log role every render
+  console.log('[RoleSwitcher] Rendering with role:', actualUserRole);
 
   const roles: { role: UserRole; label: string; icon: string; path: string; desc: string }[] = [
     {

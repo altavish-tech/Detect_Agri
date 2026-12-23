@@ -27,6 +27,11 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpenMobile
   const userName = user?.name || 'User';
   const userRole = user?.role || currentRole;
 
+  // Debug logging
+  console.log('[NavigationDrawer] User data:', user);
+  console.log('[NavigationDrawer] User role:', userRole);
+  console.log('[NavigationDrawer] Current role from context:', currentRole);
+
   // Get subtitle based on role and user data
   const getSubtitle = () => {
     if (userRole === 'officer') {
@@ -78,14 +83,28 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpenMobile
     ? studentLinks
     : farmerLinks;
 
+  // Get role-specific avatar
+  const getAvatarByRole = () => {
+    // Expert avatar (should show for expert users)
+    if (userRole === 'expert') {
+      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuBu8dsZWG4qTlmWVt9Qf4rbxFBasAUTiB5wCJ_Hi2HfQGv5hXb9g84uA-2sE_A025kbtb6aDL-N-deAA35y4KhTDtFhPRa0ZEjO2yEaRol9xDtANV4A86csXYZcqj3gF6jxUQ-WKESb4uHTP7YvvSj8s0wEglcEvPvwZddRG4zZdALch7HD0aQR6TsjBmp-AGclQLp3CjWNuzVzZqegMv8GoorvRBQwyBCIZ-yR3nbnZDfjz39uUfuXvg';
+    }
+    // Officer avatar
+    if (userRole === 'officer') {
+      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuASvRJEdwLrTnOtL42x5WKNWe2Uw9nUvnn3Wcqn1xPF07E5Y2mWWcQAcIxLYhH7eKHBDHjAuvIfuWCq6ON29q33X2fiNOAfVNGF0oz7cGM6oL2JeBhCmy4-5r-utQIl84fjZK1gL73apEIpDDqC4ByrhhAhTaIKIvx0dL-dnHjTvs2FEOy7TTWeSY7_TcAhy_Yal1LFVxUTODWm7YKJHzyOsHzYEIp4vOaBLncOfUwrOjS6coxCgWERqw';
+    }
+    // Student avatar
+    if (userRole === 'student') {
+      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuDo_0E-Qd0gx-yjLVUqmD8rPv4yqPXr5Mxaup7G9Y0lT8I2Tp9y8E_xK7FJfXTLm5sKHkYy-WZwR-DQqP8d7YzUyQxK6E1R-EWw8qVvJz0lTmH5sKqR-YzUyQx';
+    }
+    // Farmer avatar (default)
+    return 'https://lh3.googleusercontent.com/aida-public/AB6AXuCKDTzRmuRgw0lq0lF6Ost7rtLI9h-zwFB70tynSoB-nfKq2VufWXAsxOL12E6YnojwszoD847hdx45VP9JF8c0ZzDz8ql5-4h9Ti08iJL4-lqjY-tDTaTrhCMViJwvhsneSAbYtCP-xKs54Jbu6MReiOW9X2GkaDQhMmnrxQRAilovpmw_nzoJhpf8Ovf4FUozGucU3yjxGBAKfIBrDAbh8l3_qywm2pDrymLD8mRySCbbqYuis8VdZw';
+  };
+
   const profileInfo = {
     title: userName,
     subtitle: getSubtitle(),
-    avatar: userRole === 'officer'
-      ? 'https://lh3.googleusercontent.com/aida-public/AB6AXuASvRJEdwLrTnOtL42x5WKNWe2Uw9nUvnn3Wcqn1xPF07E5Y2mWWcQAcIxLYhH7eKHBDHjAuvIfuWCq6ON29q33X2fiNOAfVNGF0oz7cGM6oL2JeBhCmy4-5r-utQIl84fjZK1gL73apEIpDDqC4ByrhhAhTaIKIvx0dL-dnHjTvs2FEOy7TTWeSY7_TcAhy_Yal1LFVxUTODWm7YKJHzyOsHzYEIp4vOaBLncOfUwrOjS6coxCgWERqw'
-      : userRole === 'expert'
-      ? 'https://lh3.googleusercontent.com/aida-public/AB6AXuBu8dsZWG4qTlmWVt9Qf4rbxFBasAUTiB5wCJ_Hi2HfQGv5hXb9g84uA-2sE_A025kbtb6aDL-N-deAA35y4KhTDtFhPRa0ZEjO2yEaRol9xDtANV4A86csXYZcqj3gF6jxUQ-WKESb4uHTP7YvvSj8s0wEglcEvPvwZddRG4zZdALch7HD0aQR6TsjBmp-AGclQLp3CjWNuzVzZqegMv8GoorvRBQwyBCIZ-yR3nbnZDfjz39uUfuXvg'
-      : 'https://lh3.googleusercontent.com/aida-public/AB6AXuCKDTzRmuRgw0lq0lF6Ost7rtLI9h-zwFB70tynSoB-nfKq2VufWXAsxOL12E6YnojwszoD847hdx45VP9JF8c0ZzDz8ql5-4h9Ti08iJL4-lqjY-tDTaTrhCMViJwvhsneSAbYtCP-xKs54Jbu6MReiOW9X2GkaDQhMmnrxQRAilovpmw_nzoJhpf8Ovf4FUozGucU3yjxGBAKfIBrDAbh8l3_qywm2pDrymLD8mRySCbbqYuis8VdZw'
+    avatar: getAvatarByRole()
   };
 
   const navContent = (

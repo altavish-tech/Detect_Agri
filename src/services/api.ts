@@ -304,3 +304,242 @@ export function getStoredUser(): User | null {
     return null;
   }
 }
+
+// ============================================================================
+// ADMIN API
+// ============================================================================
+
+/**
+ * Get pending approvals (experts and officers)
+ */
+export async function getPendingApprovals(): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/auth/admin/pending-approvals`, {
+    headers: {
+      ...getAuthHeader(),
+    },
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to get pending approvals');
+  }
+
+  return result;
+}
+
+/**
+ * Approve expert account
+ */
+export async function approveExpert(expertId: number): Promise<{ message: string }> {
+  const response = await fetch(`${API_BASE_URL}/auth/admin/approve-expert/${expertId}`, {
+    method: 'POST',
+    headers: {
+      ...getAuthHeader(),
+      'Content-Type': 'application/json',
+    },
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to approve expert');
+  }
+
+  return { message: result.message };
+}
+
+/**
+ * Approve officer account
+ */
+export async function approveOfficer(officerId: number): Promise<{ message: string }> {
+  const response = await fetch(`${API_BASE_URL}/auth/admin/approve-officer/${officerId}`, {
+    method: 'POST',
+    headers: {
+      ...getAuthHeader(),
+      'Content-Type': 'application/json',
+    },
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to approve officer');
+  }
+
+  return { message: result.message };
+}
+
+/**
+ * Reject expert or officer account
+ */
+export async function rejectAccount(id: number, type: 'expert' | 'officer'): Promise<{ message: string }> {
+  const endpoint = type === 'expert'
+    ? `${API_BASE_URL}/auth/admin/reject-expert/${id}`
+    : `${API_BASE_URL}/auth/admin/reject-officer/${id}`;
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      ...getAuthHeader(),
+      'Content-Type': 'application/json',
+    },
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to reject account');
+  }
+
+  return { message: result.message };
+}
+
+// ============================================================================
+// LEARNING/STUDENT API
+// ============================================================================
+
+/**
+ * Get all diseases for learning
+ */
+export async function getDiseases(): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/learning/diseases`, {
+    headers: getAuthHeader(),
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to get diseases');
+  }
+
+  return result;
+}
+
+/**
+ * Get VR experiences
+ */
+export async function getVRExperiences(): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/learning/vr-experiences`, {
+    headers: getAuthHeader(),
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to get VR experiences');
+  }
+
+  return result;
+}
+
+/**
+ * Get quiz topics
+ */
+export async function getQuizTopics(): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/learning/quiz-topics`, {
+    headers: getAuthHeader(),
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to get quiz topics');
+  }
+
+  return result;
+}
+
+/**
+ * Get quiz questions for a topic
+ */
+export async function getQuizQuestions(topicId: string): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/learning/quiz-topics/${topicId}/questions`, {
+    headers: getAuthHeader(),
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to get quiz questions');
+  }
+
+  return result;
+}
+
+/**
+ * Submit quiz attempt
+ */
+export async function submitQuizAttempt(data: {
+  topic_id: number;
+  answers: Array<{ question_id: number; selected_option: number }>;
+  time_taken: number;
+}): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/learning/quiz-attempt`, {
+    method: 'POST',
+    headers: {
+      ...getAuthHeader(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to submit quiz attempt');
+  }
+
+  return result;
+}
+
+// ============================================================================
+// VIDEO API
+// ============================================================================
+
+/**
+ * Get video categories
+ */
+export async function getVideoCategories(): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/videos/categories`, {
+    headers: getAuthHeader(),
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to get video categories');
+  }
+
+  return result;
+}
+
+/**
+ * Upload video
+ */
+export async function uploadVideo(formData: FormData): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/videos/upload`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: formData,
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.error || 'Failed to upload video');
+  }
+
+  return result;
+}
+
+// ============================================================================
+// GOOGLE OAUTH
+// ============================================================================
+
+/**
+ * Get Google OAuth URL
+ */
+export function getGoogleOAuthURL(): string {
+  return `${API_BASE_URL}/auth/google`;
+}

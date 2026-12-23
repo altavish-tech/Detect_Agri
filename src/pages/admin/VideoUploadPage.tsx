@@ -29,6 +29,7 @@ import {
   Check as CheckIcon,
   ArrowBack as BackIcon
 } from '@mui/icons-material';
+import { getVideoCategories, uploadVideo } from '../../services/api';
 
 interface VideoCategory {
   id: number;
@@ -74,11 +75,8 @@ export const VideoUploadPage: React.FC = () => {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch('/api/videos/categories');
-      const data = await res.json();
-      if (data.success) {
-        setCategories(data.categories);
-      }
+      const data = await getVideoCategories();
+      setCategories(data.categories);
     } catch (err) {
       console.error('Error fetching categories:', err);
     }
@@ -192,37 +190,23 @@ export const VideoUploadPage: React.FC = () => {
       formData.append('learning_objectives', JSON.stringify(learningObjectives.filter(o => o.trim())));
       formData.append('tags', JSON.stringify(tags));
 
-      const token = localStorage.getItem('token');
-
       // Simulate progress for better UX
       const progressInterval = setInterval(() => {
         setUploadProgress(prev => Math.min(prev + 10, 90));
       }, 500);
 
-      const response = await fetch('/api/videos/upload', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
-        body: formData
-      });
+      await uploadVideo(formData);
 
       clearInterval(progressInterval);
       setUploadProgress(100);
 
-      const data = await response.json();
-
-      if (data.success) {
-        setSuccess(true);
-        setTimeout(() => {
-          navigate('/admin/video-management');
-        }, 2000);
-      } else {
-        setError(data.error || 'Failed to upload video');
-      }
-    } catch (err) {
+      setSuccess(true);
+      setTimeout(() => {
+        navigate('/admin/video-management');
+      }, 2000);
+    } catch (err: any) {
       console.error('Upload error:', err);
-      setError('Network error. Please try again.');
+      setError(err.message || 'Network error. Please try again.');
     } finally {
       setUploading(false);
     }

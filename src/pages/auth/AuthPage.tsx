@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import {
+  login,
+  registerFarmer,
+  registerStudent,
+  registerExpert,
+  registerOfficer,
+  getGoogleOAuthURL
+} from '../../services/api';
 
 type AuthMode = 'signin' | 'signup' | 'role-select';
 type UserRole = 'farmer' | 'student' | 'expert' | 'officer';
@@ -95,8 +103,8 @@ export const AuthPage: React.FC = () => {
   };
 
   const handleGoogleSignIn = () => {
-    // Redirect to backend OAuth endpoint
-    window.location.href = '/api/auth/google';
+    // Redirect to backend OAuth endpoint using centralized API
+    window.location.href = getGoogleOAuthURL();
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -108,44 +116,29 @@ export const AuthPage: React.FC = () => {
     }
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: signInEmail,
-          password: signInPassword
-        })
-      });
+      const data = await login(signInEmail, signInPassword);
 
-      const data = await response.json();
-
-      if (data.success) {
-        // Check if account is pending approval
-        if (data.user.account_status === 'pending') {
-          showToast('Your account is awaiting administrative approval. You will be notified once approved.');
-          return; // Don't proceed with login
-        }
-
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        showToast('Welcome back! Login successful.');
-
-        // Navigate based on role
-        const roleRoutes = {
-          farmer: '/farmer/home',
-          student: '/student/dashboard',
-          expert: '/expert/dashboard',
-          officer: '/dao/monitoring',
-          admin: '/admin/dashboard'
-        };
-
-        navigate(roleRoutes[data.user.role as keyof typeof roleRoutes] || '/farmer/home');
-      } else {
-        showToast(data.error || 'Invalid email or password');
+      // Check if account is pending approval
+      if (data.user.account_status === 'pending') {
+        showToast('Your account is awaiting administrative approval. You will be notified once approved.');
+        return; // Don't proceed with login
       }
-    } catch (error) {
+
+      showToast('Welcome back! Login successful.');
+
+      // Navigate based on role
+      const roleRoutes = {
+        farmer: '/farmer/home',
+        student: '/student/dashboard',
+        expert: '/expert/dashboard',
+        officer: '/dao/monitoring',
+        admin: '/admin/dashboard'
+      };
+
+      navigate(roleRoutes[data.user.role as keyof typeof roleRoutes] || '/farmer/home');
+    } catch (error: any) {
       console.error('Login error:', error);
-      showToast('Cannot connect to server. Please make sure the backend is running on port 5000.');
+      showToast(error.message || 'Cannot connect to server. Please make sure the backend is running on port 5000.');
     }
   };
 
@@ -178,98 +171,93 @@ export const AuthPage: React.FC = () => {
     }
 
     try {
-      const endpoint = `/api/auth/register/${selectedRole}`;
-      let requestBody: any = {
-        name: signUpData.name,
-        email: signUpData.email,
-        phone: signUpData.phone,
-        password: signUpData.password
-      };
+      let data;
 
-      // Add role-specific fields
+      // Call appropriate registration function based on role
       if (selectedRole === 'farmer') {
         if (!signUpData.state || !signUpData.district) {
           showToast('Please fill in State and District');
           return;
         }
-        requestBody = {
-          ...requestBody,
+        data = await registerFarmer({
+          name: signUpData.name,
+          email: signUpData.email,
+          phone: signUpData.phone,
+          password: signUpData.password,
           state: signUpData.state,
           district: signUpData.district,
           village: signUpData.village || ''
-        };
+        });
       } else if (selectedRole === 'student') {
         if (!signUpData.college || !signUpData.course || !signUpData.year || !signUpData.state || !signUpData.district) {
           showToast('Please fill in all required fields');
           return;
         }
-        requestBody = {
-          ...requestBody,
+        data = await registerStudent({
+          name: signUpData.name,
+          email: signUpData.email,
+          phone: signUpData.phone,
+          password: signUpData.password,
           college_university: signUpData.college,
           course: signUpData.course,
           current_year: signUpData.year,
           state: signUpData.state,
           district: signUpData.district
-        };
+        });
       } else if (selectedRole === 'expert') {
         if (!signUpData.qualification || !signUpData.specialization || !signUpData.experience || !signUpData.organization || !signUpData.working_district) {
           showToast('Please fill in all required fields');
           return;
         }
-        requestBody = {
-          ...requestBody,
+        data = await registerExpert({
+          name: signUpData.name,
+          email: signUpData.email,
+          phone: signUpData.phone,
+          password: signUpData.password,
           qualification: signUpData.qualification,
           specialization: signUpData.specialization,
           experience_years: parseInt(signUpData.experience),
           organization: signUpData.organization,
           working_district: signUpData.working_district
-        };
+        });
       } else if (selectedRole === 'officer') {
         if (!signUpData.department || !signUpData.designation || !signUpData.employee_id || !signUpData.assigned_district || !signUpData.officer_state) {
           showToast('Please fill in all required fields');
           return;
         }
-        requestBody = {
-          ...requestBody,
+        data = await registerOfficer({
+          name: signUpData.name,
+          email: signUpData.email,
+          phone: signUpData.phone,
+          password: signUpData.password,
           department: signUpData.department,
           designation: signUpData.designation,
           employee_id: signUpData.employee_id,
           assigned_district: signUpData.assigned_district,
           state: signUpData.officer_state
-        };
-      }
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestBody)
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        if (roleInfo[selectedRole].immediate) {
-          // Auto-login for farmer and student
-          localStorage.setItem('token', data.token);
-          localStorage.setItem('user', JSON.stringify(data.user));
-          showToast('Account created successfully! Welcome to AgriDetect.');
-
-          const roleRoutes = {
-            farmer: '/farmer/home',
-            student: '/student/dashboard'
-          };
-          navigate(roleRoutes[selectedRole as keyof typeof roleRoutes]);
-        } else {
-          // Show pending approval message for expert and officer
-          showToast(data.message || 'Registration submitted! Awaiting admin approval.');
-          setAuthMode('signin');
-        }
+        });
       } else {
-        showToast(data.error || 'Registration failed. Please try again.');
+        showToast('Invalid role selected');
+        return;
       }
-    } catch (error) {
+
+      if (roleInfo[selectedRole].immediate) {
+        // Auto-login for farmer and student (token already stored by API service)
+        showToast('Account created successfully! Welcome to AgriDetect.');
+
+        const roleRoutes = {
+          farmer: '/farmer/home',
+          student: '/student/dashboard'
+        };
+        navigate(roleRoutes[selectedRole as keyof typeof roleRoutes]);
+      } else {
+        // Show pending approval message for expert and officer
+        showToast(data.message || 'Registration submitted! Awaiting admin approval.');
+        setAuthMode('signin');
+      }
+    } catch (error: any) {
       console.error('Registration error:', error);
-      showToast('Cannot connect to server. Please make sure the backend is running on port 5000.');
+      showToast(error.message || 'Cannot connect to server. Please make sure the backend is running on port 5000.');
     }
   };
 

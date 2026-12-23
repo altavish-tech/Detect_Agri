@@ -31,6 +31,7 @@ import {
   Replay as RetryIcon
 } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
+import { getQuizQuestions, submitQuizAttempt } from '../../services/api';
 
 interface Question {
   id: number;
@@ -117,18 +118,17 @@ export const QuizPage: React.FC = () => {
       setLoading(true);
       setError(null);
 
-      const response = await fetch(`http://localhost:5000/api/learning/quiz-topics/${topicId}/questions`);
-      const data = await response.json();
-
-      if (data.success) {
-        setTopic(data.topic);
-        setQuestions(data.questions);
-      } else {
-        setError(data.error || 'Failed to fetch quiz data');
+      if (!topicId) {
+        setError('Invalid topic ID');
+        return;
       }
-    } catch (err) {
+
+      const data = await getQuizQuestions(topicId);
+      setTopic(data.topic);
+      setQuestions(data.questions);
+    } catch (err: any) {
       console.error('Error fetching quiz data:', err);
-      setError('Network error. Please try again.');
+      setError(err.message || 'Network error. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -165,44 +165,37 @@ export const QuizPage: React.FC = () => {
 
     try {
       const timeTaken = (topic.time_limit * 60 - timeRemaining) / 60; // in minutes
-      const token = localStorage.getItem('token');
 
-      const response = await fetch('http://localhost:5000/api/learning/quiz-attempt', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          topic_id: topic.id,
-          answers,
-          time_taken: Math.round(timeTaken)
-        })
+      // Convert answers to array format expected by API
+      const answersArray = Object.entries(answers).map(([questionId, selectedOption]) => ({
+        question_id: parseInt(questionId),
+        selected_option: selectedOption.charCodeAt(0) - 65 + 1 // Convert A,B,C,D to 1,2,3,4
+      }));
+
+      const data = await submitQuizAttempt({
+        topic_id: topic.id,
+        answers: answersArray,
+        time_taken: Math.round(timeTaken)
       });
 
-      const data = await response.json();
-
-      if (data.success) {
-        // Fetch complete question details with explanations
-        const detailedResults = await fetchDetailedResults(data);
-        setResult({ ...data, detailedResults });
-        setQuizCompleted(true);
-        setSubmitDialogOpen(false);
-      } else {
-        setError(data.error || 'Failed to submit quiz');
-      }
-    } catch (err) {
+      // Fetch complete question details with explanations
+      const detailedResults = await fetchDetailedResults(data);
+      setResult({ ...data, detailedResults });
+      setQuizCompleted(true);
+      setSubmitDialogOpen(false);
+    } catch (err: any) {
       console.error('Error submitting quiz:', err);
-      setError('Network error. Please try again.');
+      setError(err.message || 'Network error. Please try again.');
     }
   };
 
   const fetchDetailedResults = async (resultData: QuizResult) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/learning/quiz-topics/${topicId}/questions`);
-      const data = await response.json();
+      if (!topicId) return [];
 
-      if (data.success && data.questions) {
+      const data = await getQuizQuestions(topicId);
+
+      if (data.questions) {
         return data.questions.map((q: Question) => {
           const yourAnswer = answers[q.id] || 'Not Answered';
           const correctAnswer = (q as any).correct_answer || '';

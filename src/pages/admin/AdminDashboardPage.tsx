@@ -33,6 +33,12 @@ import {
   Business as BusinessIcon,
   School as SchoolIcon
 } from '@mui/icons-material';
+import {
+  getPendingApprovals,
+  approveExpert,
+  approveOfficer,
+  rejectAccount
+} from '../../services/api';
 
 interface Expert {
   id: number;
@@ -94,23 +100,11 @@ export const AdminDashboardPage: React.FC = () => {
       setLoading(true);
       setError(null);
 
-      const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/auth/admin/pending-approvals', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setApprovals(data.data);
-      } else {
-        setError(data.error || 'Failed to fetch pending approvals');
-      }
-    } catch (err) {
+      const data = await getPendingApprovals();
+      setApprovals(data.data);
+    } catch (err: any) {
       console.error('Error fetching approvals:', err);
-      setError('Network error. Please try again.');
+      setError(err.message || 'Network error. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -118,49 +112,23 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleApproveExpert = async (expertId: number) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/auth/admin/approve-expert/${expertId}`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setSuccess('Expert approved successfully!');
-        fetchPendingApprovals(); // Refresh list
-      } else {
-        setError(data.error || 'Failed to approve expert');
-      }
-    } catch (err) {
+      await approveExpert(expertId);
+      setSuccess('Expert approved successfully!');
+      fetchPendingApprovals(); // Refresh list
+    } catch (err: any) {
       console.error('Error approving expert:', err);
-      setError('Network error. Please try again.');
+      setError(err.message || 'Network error. Please try again.');
     }
   };
 
   const handleApproveOfficer = async (officerId: number) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/auth/admin/approve-officer/${officerId}`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setSuccess('Officer approved successfully!');
-        fetchPendingApprovals(); // Refresh list
-      } else {
-        setError(data.error || 'Failed to approve officer');
-      }
-    } catch (err) {
+      await approveOfficer(officerId);
+      setSuccess('Officer approved successfully!');
+      fetchPendingApprovals(); // Refresh list
+    } catch (err: any) {
       console.error('Error approving officer:', err);
-      setError('Network error. Please try again.');
+      setError(err.message || 'Network error. Please try again.');
     }
   };
 
@@ -177,33 +145,19 @@ export const AdminDashboardPage: React.FC = () => {
       return;
     }
 
+    if (!rejectId) {
+      setError('Invalid ID');
+      return;
+    }
+
     try {
-      const token = localStorage.getItem('token');
-      const endpoint = rejectType === 'expert'
-        ? `http://localhost:5000/api/auth/admin/reject-expert/${rejectId}`
-        : `http://localhost:5000/api/auth/admin/reject-officer/${rejectId}`;
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ reason: rejectReason })
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setSuccess(`${rejectType === 'expert' ? 'Expert' : 'Officer'} rejected successfully!`);
-        setRejectDialogOpen(false);
-        fetchPendingApprovals(); // Refresh list
-      } else {
-        setError(data.error || 'Failed to reject');
-      }
-    } catch (err) {
+      await rejectAccount(rejectId, rejectType);
+      setSuccess(`${rejectType === 'expert' ? 'Expert' : 'Officer'} rejected successfully!`);
+      setRejectDialogOpen(false);
+      fetchPendingApprovals(); // Refresh list
+    } catch (err: any) {
       console.error('Error rejecting:', err);
-      setError('Network error. Please try again.');
+      setError(err.message || 'Network error. Please try again.');
     }
   };
 

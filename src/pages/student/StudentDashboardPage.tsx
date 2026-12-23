@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { VideoPlayerModal } from '../../components/VideoPlayerModal';
 import { DiseaseDetailModal } from '../../components/DiseaseDetailModal';
+import { getDiseases, getVRExperiences, getQuizTopics } from '../../services/api';
 
 interface DiseaseLibraryItem {
   id: number;
@@ -109,31 +110,22 @@ export const StudentDashboardPage: React.FC = () => {
     try {
       setLoading(true);
 
-      // Fetch diseases
-      const diseasesRes = await fetch('/api/learning/diseases');
-      const diseasesData = await diseasesRes.json();
-      if (diseasesData.success) {
-        setAllDiseases(diseasesData.diseases); // Store all
-        setDiseases(diseasesData.diseases); // Show all initially
-      }
+      // Fetch diseases using centralized API
+      const diseasesData = await getDiseases();
+      setAllDiseases(diseasesData.diseases); // Store all
+      setDiseases(diseasesData.diseases); // Show all initially
 
-      // Fetch VR experiences
-      const vrRes = await fetch('/api/learning/vr-experiences');
-      const vrData = await vrRes.json();
-      if (vrData.success) {
-        setVrExperiences(vrData.experiences);
-      }
+      // Fetch VR experiences using centralized API
+      const vrData = await getVRExperiences();
+      setVrExperiences(vrData.experiences);
 
-      // Fetch quiz topics
-      const quizRes = await fetch('/api/learning/quiz-topics');
-      const quizData = await quizRes.json();
-      if (quizData.success) {
-        setQuizTopics(quizData.topics);
-      }
+      // Fetch quiz topics using centralized API
+      const quizData = await getQuizTopics();
+      setQuizTopics(quizData.topics);
 
+      setLoading(false);
     } catch (error) {
       console.error('Error fetching learning content:', error);
-    } finally {
       setLoading(false);
     }
   };

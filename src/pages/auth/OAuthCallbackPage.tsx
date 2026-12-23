@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import { getCurrentUser } from '../../services/api';
 
 export const OAuthCallbackPage: React.FC = () => {
   const navigate = useNavigate();
@@ -28,46 +29,32 @@ export const OAuthCallbackPage: React.FC = () => {
       }
 
       try {
-        // Verify the token and get user data
-        const response = await fetch('/api/auth/me', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
+        // Store token temporarily to use getCurrentUser
+        localStorage.setItem('agridetect_token', token);
+        
+        // Verify the token and get user data using centralized API
+        const user = await getCurrentUser();
 
-        if (!response.ok) {
-          throw new Error('Failed to verify token');
-        }
+        // User data already stored by getCurrentUser
+        setStatus('success');
+        showToast('Welcome! Successfully signed in with Google.');
 
-        const data = await response.json();
+        // Navigate based on role
+        const roleRoutes = {
+          farmer: '/farmer/home',
+          student: '/student/dashboard',
+          expert: '/expert/dashboard',
+          officer: '/dao/monitoring',
+          admin: '/admin/dashboard'
+        };
 
-        if (data.success) {
-          // Store token and user data
-          localStorage.setItem('token', token);
-          localStorage.setItem('user', JSON.stringify(data.user));
-
-          setStatus('success');
-          showToast('Welcome! Successfully signed in with Google.');
-
-          // Navigate based on role
-          const roleRoutes = {
-            farmer: '/farmer/home',
-            student: '/student/dashboard',
-            expert: '/expert/dashboard',
-            officer: '/dao/monitoring',
-            admin: '/admin/dashboard'
-          };
-
-          setTimeout(() => {
-            navigate(roleRoutes[data.user.role as keyof typeof roleRoutes] || '/farmer/home');
-          }, 1500);
-        } else {
-          throw new Error(data.error || 'Authentication failed');
-        }
-      } catch (error) {
+        setTimeout(() => {
+          navigate(roleRoutes[user.role as keyof typeof roleRoutes] || '/farmer/home');
+        }, 1500);
+      } catch (error: any) {
         console.error('OAuth callback error:', error);
         setStatus('error');
-        showToast('Authentication verification failed');
+        showToast(error.message || 'Authentication verification failed');
         setTimeout(() => navigate('/auth'), 3000);
       }
     };

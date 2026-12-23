@@ -88,6 +88,7 @@ const allowedOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:3001',
   'http://localhost:3000',
   'http://localhost:5173',
+  'https://detect-agri.vercel.app',
   'https://agri-detect-git-agridetect-update-nex-gen-x-vercel.app'
 ];
 
@@ -96,13 +97,25 @@ app.use(cors({
     // Allow requests with no origin (like mobile apps or curl)
     if (!origin) return callback(null, true);
     
-    if (allowedOrigins.some(allowed => origin.startsWith(allowed.replace(/:\d+$/, '')))) {
+    // Check if origin matches any allowed origin
+    const isAllowed = allowedOrigins.some(allowed => {
+      // Exact match
+      if (origin === allowed) return true;
+      // Wildcard match for Vercel preview deployments
+      if (allowed.includes('vercel.app') && origin.includes('vercel.app')) return true;
+      return false;
+    });
+    
+    if (isAllowed) {
       callback(null, true);
     } else {
+      console.warn(`CORS blocked origin: ${origin}`);
       callback(new Error('Not allowed by CORS'));
     }
   },
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
